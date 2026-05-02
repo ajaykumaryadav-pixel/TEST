@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Function Explorer — IB MYP Grade 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --c-bg: #f0f4ff;
+  --c-card: #ffffff;
+  --c-purple: #7c3aed;
+  --c-blue: #2563eb;
+  --c-teal: #0891b2;
+  --c-green: #16a34a;
+  --c-amber: #d97706;
+  --c-red: #dc2626;
+  --c-pink: #ec4899;
+  --c-yellow: #f59e0b;
+  --c-orange: #f97316;
+  --c-text: #1e1b4b;
+  --c-muted: #6b7280;
+  --c-border: #e0e7ff;
+  --shadow: 0 4px 24px rgba(124,58,237,0.10);
+  --shadow-lg: 0 8px 40px rgba(124,58,237,0.18);
+  --radius: 18px;
+  --radius-sm: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; background: var(--c-bg); color: var(--c-text); min-height: 100vh; overflow-x: hidden; }
+h1,h2,h3 { font-family: 'Baloo 2', cursive; }
+
+/* SPLASH */
+#splash {
+  position: fixed; inset: 0; z-index: 1000;
+  background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 40%, #0e7490 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 24px; text-align: center;
+}
+.splash-stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.star { position: absolute; background: white; border-radius: 50%; animation: twinkle 2s infinite alternate; }
+@keyframes twinkle { from { opacity: 0.2; transform: scale(1); } to { opacity: 1; transform: scale(1.4); } }
+.splash-title { font-family: 'Baloo 2', cursive; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; color: #fff; line-height: 1.1; text-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.splash-subtitle { font-size: 1.1rem; color: #c4b5fd; font-weight: 600; }
+.splash-badges { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.badge { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #e0e7ff; border-radius: 50px; padding: 6px 16px; font-size: 0.85rem; font-weight: 700; }
+.splash-btn { margin-top: 10px; background: linear-gradient(135deg, #f59e0b, #ec4899); border: none; color: white; font-family: 'Baloo 2', cursive; font-size: 1.4rem; font-weight: 800; padding: 16px 48px; border-radius: 50px; cursor: pointer; box-shadow: 0 8px 30px rgba(236,72,153,0.4); animation: pulse-btn 1.5s infinite; transition: transform 0.2s; }
+.splash-btn:hover { transform: scale(1.07); }
+@keyframes pulse-btn { 0%,100% { box-shadow: 0 8px 30px rgba(236,72,153,0.4); } 50% { box-shadow: 0 12px 50px rgba(236,72,153,0.7); } }
+.splash-formula { font-size: 1.6rem; color: #fde68a; font-family: 'Baloo 2', cursive; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* MAIN LAYOUT */
+#app { display: none; flex-direction: column; min-height: 100vh; padding: 12px; gap: 12px; max-width: 1300px; margin: 0 auto; }
+#app.visible { display: flex; }
+
+/* PHASE TIMELINE */
+.phase-timeline { display: flex; align-items: center; gap: 0; background: var(--c-card); border-radius: 50px; padding: 8px 16px; box-shadow: var(--shadow); }
+.phase-dot { display: flex; align-items: center; gap: 8px; }
+.phase-dot .dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem; transition: all 0.4s; }
+.phase-dot .label { font-size: 0.75rem; font-weight: 700; color: var(--c-muted); display: none; }
+.phase-dot.active .dot { background: var(--c-purple); color: white; box-shadow: 0 0 0 4px #c4b5fd; transform: scale(1.2); }
+.phase-dot.active .label { display: block; color: var(--c-purple); }
+.phase-dot.complete .dot { background: var(--c-green); color: white; }
+.phase-dot.upcoming .dot { background: #e0e7ff; color: var(--c-muted); }
+.phase-connector { flex: 1; height: 3px; background: #e0e7ff; margin: 0 4px; border-radius: 2px; min-width: 20px; }
+.phase-connector.complete { background: var(--c-green); }
+
+/* TOP BAR */
+.top-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sim-title { font-family: 'Baloo 2', cursive; font-size: 1.2rem; font-weight: 800; color: var(--c-purple); flex: 1; }
+.top-actions { display: flex; gap: 8px; }
+.btn { border: none; border-radius: 50px; padding: 8px 20px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: var(--c-purple); color: white; box-shadow: 0 4px 12px rgba(124,58,237,0.3); }
+.btn-primary:hover:not(:disabled) { background: #6d28d9; transform: translateY(-1px); }
+.btn-primary:disabled { background: #c4b5fd; cursor: not-allowed; transform: none; }
+.btn-outline { background: white; border: 2px solid var(--c-border); color: var(--c-purple); }
+.btn-outline:hover { border-color: var(--c-purple); }
+.btn-danger { background: #fef2f2; color: var(--c-red); border: 2px solid #fecaca; }
+.btn-danger:hover { background: var(--c-red); color: white; }
+
+/* MAIN GRID */
+.main-grid { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 12px; flex: 1; }
+@media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+/* CARDS */
+.card { background: var(--c-card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.card-title { font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 800; color: var(--c-purple); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+
+/* SLIDERS */
+.slider-group { display: flex; flex-direction: column; gap: 14px; }
+.slider-item label { font-size: 0.8rem; font-weight: 700; color: var(--c-text); display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.slider-value-badge { background: var(--c-purple); color: white; border-radius: 50px; padding: 2px 10px; font-size: 0.8rem; font-weight: 800; min-width: 60px; text-align: center; }
+input[type=range] { width: 100%; height: 8px; border-radius: 4px; background: #e0e7ff; outline: none; appearance: none; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--c-purple); border: 3px solid white; box-shadow: 0 2px 8px rgba(124,58,237,0.4); cursor: pointer; transition: transform 0.1s; }
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.slider-hint { font-size: 0.72rem; color: var(--c-muted); font-style: italic; }
+.guiding-q { background: #f0f4ff; border-left: 4px solid var(--c-blue); border-radius: 0 8px 8px 0; padding: 8px 12px; font-size: 0.78rem; color: var(--c-blue); font-weight: 600; margin-top: 10px; }
+
+/* SVG SCENE */
+.scene-container { position: relative; background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 60%, #93c5fd 100%); border-radius: var(--radius); overflow: hidden; }
+#scene-svg { width: 100%; height: 300px; display: block; }
+
+/* EQUATION DISPLAY */
+.equation-display { background: #1e1b4b; border-radius: var(--radius-sm); padding: 10px 16px; color: #fde68a; font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 700; text-align: center; margin-bottom: 10px; min-height: 48px; letter-spacing: 0.02em; }
+
+/* GRAPH CANVAS */
+#graph-canvas { width: 100%; border-radius: var(--radius-sm); background: white; border: 2px solid var(--c-border); display: block; }
+
+/* METRICS */
+.metric-bar-group { display: flex; flex-direction: column; gap: 10px; }
+.metric-row { display: flex; flex-direction: column; gap: 4px; }
+.metric-label { font-size: 0.78rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+.metric-label .warn { animation: blink 0.6s infinite; color: var(--c-red); }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
+.bar-track { background: #f3f4f6; border-radius: 50px; height: 14px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 50px; transition: width 0.6s ease, background-color 0.6s ease; }
+
+/* PREDICTION */
+.prediction-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.pred-btn { border: 2px solid transparent; border-radius: var(--radius-sm); padding: 10px 8px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; background: #f9fafb; text-align: center; }
+.pred-btn:hover { transform: scale(1.03); }
+.pred-btn.selected { border-color: var(--c-purple); background: #ede9fe; }
+.pred-btn[data-pred="thriving"] { border-color: #bbf7d0; }
+.pred-btn[data-pred="thriving"].selected { background: #dcfce7; border-color: var(--c-green); }
+.pred-btn[data-pred="stable"] { border-color: #bfdbfe; }
+.pred-btn[data-pred="stable"].selected { background: #dbeafe; border-color: var(--c-blue); }
+.pred-btn[data-pred="stressed"] { border-color: #fde68a; }
+.pred-btn[data-pred="stressed"].selected { background: #fef9c3; border-color: var(--c-amber); }
+.pred-btn[data-pred="crisis"] { border-color: #fecaca; }
+.pred-btn[data-pred="crisis"].selected { background: #fee2e2; border-color: var(--c-red); }
+
+/* ADVISORS */
+.advisor-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.advisor-chip { position: relative; cursor: pointer; }
+.advisor-avatar { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--c-border); transition: border-color 0.2s, transform 0.2s; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: white; }
+.advisor-chip:hover .advisor-avatar { border-color: var(--c-purple); transform: scale(1.1); }
+.advisor-tooltip { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); background: #1e1b4b; color: white; border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.75rem; width: 180px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100; line-height: 1.4; }
+.advisor-chip:hover .advisor-tooltip { opacity: 1; }
+.advisor-name { font-weight: 800; color: #fde68a; margin-bottom: 2px; }
+
+/* CHART */
+#chart-canvas { width: 100%; border-radius: var(--radius-sm); background: #1e1b4b; }
+
+/* PROGRESS / ADVANCE */
+.advance-area { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.btn-advance { background: linear-gradient(135deg, var(--c-purple), #0891b2); color: white; font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; border: none; border-radius: 50px; padding: 14px; cursor: pointer; transition: all 0.2s; box-shadow: 0 6px 20px rgba(124,58,237,0.3); }
+.btn-advance:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(124,58,237,0.4); }
+.btn-advance:disabled { background: #c4b5fd; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* TOAST */
+#toast-container { position: fixed; top: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { background: #1e1b4b; color: white; border-radius: var(--radius-sm); padding: 12px 20px; font-size: 0.9rem; font-weight: 600; animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards; max-width: 300px; box-shadow: var(--shadow-lg); }
+@keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; transform: translateX(100px); } }
+
+/* MODAL */
+#modal-overlay { position: fixed; inset: 0; background: rgba(30,27,75,0.7); z-index: 500; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+#modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 24px; padding: 28px; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: popIn 0.3s ease; }
+@keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal h2 { font-family: 'Baloo 2', cursive; font-size: 1.6rem; color: var(--c-purple); margin-bottom: 16px; }
+.outcome-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.outcome-cell { background: #f9fafb; border-radius: var(--radius-sm); padding: 10px; text-align: center; }
+.outcome-cell .metric-name { font-size: 0.72rem; color: var(--c-muted); font-weight: 700; margin-bottom: 4px; }
+.outcome-cell .delta { font-size: 1.3rem; font-weight: 800; }
+.delta.up { color: var(--c-green); }
+.delta.down { color: var(--c-red); }
+.delta.same { color: var(--c-muted); }
+.cause-chain { background: #f0f4ff; border-radius: var(--radius-sm); padding: 14px; margin: 12px 0; }
+.cause-chain-title { font-weight: 800; color: var(--c-purple); margin-bottom: 8px; font-size: 0.9rem; }
+.chain-steps { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; }
+.chain-step { background: white; border: 2px solid var(--c-border); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
+.chain-arrow { color: var(--c-purple); font-size: 1.1rem; padding-top: 4px; }
+.real-world-echo { background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: var(--radius-sm); padding: 14px; margin: 12px 0; border-left: 4px solid var(--c-yellow); }
+.real-world-echo .rw-title { font-weight: 800; color: #92400e; margin-bottom: 4px; font-size: 0.85rem; }
+.real-world-echo .rw-body { font-size: 0.82rem; color: #78350f; }
+.ib-prompt { background: linear-gradient(135deg, #ede9fe, #ddd6fe); border-radius: var(--radius-sm); padding: 14px; margin: 12px 0; }
+.ib-prompt-title { font-weight: 800; color: var(--c-purple); margin-bottom: 4px; font-size: 0.85rem; }
+.ib-prompt-text { font-size: 0.82rem; color: #4c1d95; line-height: 1.5; }
+
+/* ToT CARDS */
+.tot-section { margin: 14px 0; }
+.tot-title { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; color: var(--c-teal); margin-bottom: 10px; }
+.futures-grid { display: flex; flex-direction: column; gap: 8px; }
+.future-card { border-radius: var(--radius-sm); padding: 12px; border: 2px solid; }
+.future-a { border-color: #86efac; background: #f0fdf4; }
+.future-b { border-color: #93c5fd; background: #eff6ff; }
+.future-c { border-color: #fca5a5; background: #fef2f2; }
+.future-label { font-weight: 800; font-size: 0.8rem; margin-bottom: 4px; }
+.future-a .future-label { color: var(--c-green); }
+.future-b .future-label { color: var(--c-blue); }
+.future-c .future-label { color: var(--c-red); }
+.future-text { font-size: 0.8rem; line-height: 1.4; }
+.future-rank { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.future-rank label { font-size: 0.78rem; font-weight: 700; }
+.future-rank input[type=radio] { accent-color: var(--c-purple); }
+.justification-box { width: 100%; border: 2px solid var(--c-border); border-radius: 8px; padding: 8px; font-family: 'Nunito', sans-serif; font-size: 0.82rem; margin-top: 8px; resize: none; outline: none; }
+.justification-box:focus { border-color: var(--c-purple); }
+.tot-submit { margin-top: 10px; }
+
+/* RANDOM EVENT */
+.event-card { background: linear-gradient(135deg, #fff7ed, #fed7aa); border: 2px solid #fb923c; border-radius: var(--radius); padding: 16px; margin: 12px 0; animation: shake 0.5s ease; }
+@keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-2deg)} 75%{transform:rotate(2deg)} }
+.event-title { font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; color: #9a3412; margin-bottom: 6px; }
+.event-body { font-size: 0.82rem; color: #7c2d12; }
+
+/* REFLECTION */
+#reflection-panel { display: none; }
+#reflection-panel.visible { display: block; }
+.reflection-card { background: var(--c-card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.reflection-title { font-family: 'Baloo 2', cursive; font-size: 1.4rem; font-weight: 800; color: var(--c-purple); margin-bottom: 16px; text-align: center; }
+.reflection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .reflection-grid { grid-template-columns: 1fr; } }
+.refl-q { background: #f9fafb; border-radius: var(--radius-sm); padding: 14px; }
+.refl-q-num { font-size: 0.75rem; font-weight: 800; color: var(--c-purple); margin-bottom: 4px; }
+.refl-q-text { font-size: 0.82rem; font-weight: 600; color: var(--c-text); margin-bottom: 8px; line-height: 1.4; }
+.refl-textarea { width: 100%; border: 2px solid var(--c-border); border-radius: 8px; padding: 8px; font-family: 'Nunito', sans-serif; font-size: 0.82rem; resize: vertical; min-height: 70px; outline: none; }
+.refl-textarea:focus { border-color: var(--c-purple); }
+
+/* EVENT CARD OVERLAY */
+#event-overlay { position: fixed; inset: 0; background: rgba(30,27,75,0.6); z-index: 600; display: none; align-items: center; justify-content: center; padding: 20px; }
+#event-overlay.open { display: flex; }
+.event-modal { background: white; border-radius: 24px; padding: 28px; max-width: 500px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: popIn 0.3s ease; text-align: center; }
+
+/* CHARACTER FACES */
+.char-face { transition: all 0.5s; }
+
+/* round result display */
+.result-match-banner { border-radius: var(--radius-sm); padding: 12px 16px; font-weight: 800; font-size: 0.9rem; text-align: center; margin: 12px 0; }
+.result-match-banner.optimistic { background: #dcfce7; color: var(--c-green); }
+.result-match-banner.realistic { background: #dbeafe; color: var(--c-blue); }
+.result-match-banner.pessimistic { background: #fee2e2; color: var(--c-red); }
+
+.section-divider { height: 2px; background: var(--c-border); border-radius: 2px; margin: 10px 0; }
+
+.round-label { font-size: 0.75rem; font-weight: 700; color: var(--c-muted); text-align: center; margin-top: 4px; }
+
+.final-score { background: linear-gradient(135deg, var(--c-purple), var(--c-teal)); color: white; border-radius: var(--radius); padding: 20px; text-align: center; margin-bottom: 16px; }
+.final-score .fs-label { font-size: 0.9rem; opacity: 0.8; }
+.final-score .fs-value { font-family: 'Baloo 2', cursive; font-size: 3rem; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-stars" id="stars-container"></div>
+  <div class="splash-formula">y = ax² + mx + c</div>
+  <div class="splash-title">Function Explorer<br><span style="color:#c4b5fd">Simulation Lab</span></div>
+  <div class="splash-subtitle">Modelling Real-World Relationships</div>
+  <div class="splash-badges">
+    <span class="badge">🎓 IB MYP Mathematics</span>
+    <span class="badge">📚 Grade 10</span>
+    <span class="badge">🔑 Key Concept: Relationships</span>
+    <span class="badge">🧠 Tree of Thought Active</span>
+  </div>
+  <button class="splash-btn" onclick="startSim()">🚀 Start Simulation</button>
+  <div style="color:#a5b4fc;font-size:0.8rem;">Linear & Quadratic Functions • 5 Rounds • Prediction Engine</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<!-- APP -->
+<div id="app">
+  <div class="top-bar">
+    <div class="sim-title">📐 Function Explorer Simulation Lab</div>
+    <div class="top-actions">
+      <span id="round-indicator" style="font-weight:800;color:var(--c-purple);font-size:0.9rem;">Round 1 of 5</span>
+      <button class="btn btn-danger" onclick="resetSim()">🔄 Reset</button>
+    </div>
+  </div>
+
+  <!-- Phase Timeline -->
+  <div class="phase-timeline" id="phase-timeline">
+    <div class="phase-dot active" id="phase-0">
+      <div class="dot">1</div>
+      <div class="label">Linear</div>
+    </div>
+    <div class="phase-connector" id="conn-0"></div>
+    <div class="phase-dot upcoming" id="phase-1"><div class="dot">2</div></div>
+    <div class="phase-connector" id="conn-1"></div>
+    <div class="phase-dot upcoming" id="phase-2"><div class="dot">3</div></div>
+    <div class="phase-connector" id="conn-2"></div>
+    <div class="phase-dot upcoming" id="phase-3"><div class="dot">4</div></div>
+    <div class="phase-connector" id="conn-3"></div>
+    <div class="phase-dot upcoming" id="phase-4"><div class="dot">5</div></div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+    <!-- LEFT: Controls -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card">
+        <div class="card-title">🎛️ Variable Controls</div>
+        <div class="slider-group">
+          <div class="slider-item">
+            <label>Gradient (m) <span class="slider-value-badge" id="val-m">m = 0</span></label>
+            <input type="range" id="sl-m" min="0" max="4" value="2" step="1" oninput="onSlider()">
+            <div class="slider-hint">0 = slope −3 → 4 = slope +3</div>
+          </div>
+          <div class="slider-item">
+            <label>Quadratic (a) <span class="slider-value-badge" id="val-a">a = 0</span></label>
+            <input type="range" id="sl-a" min="0" max="4" value="0" step="1" oninput="onSlider()">
+            <div class="slider-hint">0 = linear only → 4 = steep parabola</div>
+          </div>
+          <div class="slider-item">
+            <label>y-intercept (c) <span class="slider-value-badge" id="val-c">c = 0</span></label>
+            <input type="range" id="sl-c" min="0" max="4" value="2" step="1" oninput="onSlider()">
+            <div class="slider-hint">0 = c −5 → 4 = c +5</div>
+          </div>
+          <div class="slider-item">
+            <label>Discriminant <span class="slider-value-badge" id="val-d">Δ = 0</span></label>
+            <input type="range" id="sl-d" min="0" max="4" value="2" step="1" oninput="onSlider()">
+            <div class="slider-hint">0 = no roots → 4 = two distinct roots</div>
+          </div>
+        </div>
+        <div class="guiding-q" id="guiding-q">💡 <strong>Think:</strong> If you increase the gradient, what happens to the steepness of the graph? Which direction does it slope?</div>
+      </div>
+
+      <!-- Advisors -->
+      <div class="card">
+        <div class="card-title">🧑‍🏫 Ask an Advisor</div>
+        <div class="advisor-row" id="advisor-row"></div>
+      </div>
+
+      <!-- Prediction -->
+      <div class="card">
+        <div class="card-title">🔮 Your Prediction</div>
+        <div style="font-size:0.78rem;color:var(--c-muted);margin-bottom:8px;">Select before advancing ↓</div>
+        <div class="prediction-grid">
+          <button class="pred-btn" data-pred="thriving" onclick="setPrediction('thriving')">🌱 Thriving</button>
+          <button class="pred-btn" data-pred="stable" onclick="setPrediction('stable')">⚖️ Stable</button>
+          <button class="pred-btn" data-pred="stressed" onclick="setPrediction('stressed')">⚠️ Stressed</button>
+          <button class="pred-btn" data-pred="crisis" onclick="setPrediction('crisis')">🔴 Crisis</button>
+        </div>
+        <div class="advance-area">
+          <button class="btn-advance" id="btn-advance" disabled onclick="advanceRound()">⚡ Advance to Results</button>
+          <div style="font-size:0.72rem;color:var(--c-muted);text-align:center;" id="advance-hint">Select a prediction first!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTRE: Scene + Graph -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <!-- Equation display -->
+      <div class="equation-display" id="eq-display">y = 0x + 0</div>
+
+      <!-- SVG Scene -->
+      <div class="scene-container card" style="padding:0;">
+        <svg id="scene-svg" viewBox="0 0 500 260" xmlns="http://www.w3.org/2000/svg">
+          <!-- Sky gradient -->
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop id="skyTop" offset="0%" stop-color="#bfdbfe"/>
+              <stop id="skyBot" offset="100%" stop-color="#dbeafe"/>
+            </linearGradient>
+            <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#86efac"/>
+              <stop offset="100%" stop-color="#4ade80"/>
+            </linearGradient>
+          </defs>
+          <!-- Background -->
+          <rect width="500" height="260" fill="url(#skyGrad)"/>
+          <!-- Ground -->
+          <rect id="ground" x="0" y="200" width="500" height="60" fill="url(#groundGrad)" rx="0"/>
+          <!-- Sun/Moon -->
+          <circle id="sun" cx="430" cy="40" r="28" fill="#fde68a" opacity="1">
+            <animate attributeName="r" values="28;30;28" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <!-- Clouds -->
+          <g id="cloud1" opacity="0.85">
+            <ellipse cx="80" cy="50" rx="35" ry="18" fill="white"/>
+            <ellipse cx="100" cy="42" rx="25" ry="16" fill="white"/>
+            <ellipse cx="60" cy="46" rx="20" ry="14" fill="white"/>
+          </g>
+          <g id="cloud2" opacity="0.7">
+            <ellipse cx="300" cy="35" rx="28" ry="15" fill="white"/>
+            <ellipse cx="318" cy="28" rx="20" ry="13" fill="white"/>
+          </g>
+
+          <!-- Function Machine Body -->
+          <rect x="30" y="110" width="180" height="90" rx="14" fill="#4c1d95" stroke="#7c3aed" stroke-width="2"/>
+          <rect x="38" y="118" width="164" height="74" rx="10" fill="#1e1b4b"/>
+          <!-- Machine label -->
+          <text x="120" y="135" text-anchor="middle" fill="#c4b5fd" font-size="10" font-family="Baloo 2" font-weight="800">FUNCTION MACHINE</text>
+          <!-- Equation on machine screen -->
+          <text id="machine-eq" x="120" y="158" text-anchor="middle" fill="#fde68a" font-size="13" font-family="Baloo 2" font-weight="700">y = 0x + 0</text>
+          <!-- Input arrow -->
+          <g>
+            <line x1="0" y1="155" x2="28" y2="155" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="24,151 32,155 24,159" fill="#7c3aed"/>
+            <text x="4" y="148" fill="#7c3aed" font-size="9" font-weight="700">x</text>
+          </g>
+          <!-- Output arrow -->
+          <g>
+            <line x1="210" y1="155" x2="238" y2="155" stroke="#0891b2" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="234,151 242,155 234,159" fill="#0891b2"/>
+            <text x="214" y="148" fill="#0891b2" font-size="9" font-weight="700">y</text>
+          </g>
+
+          <!-- Parabola/line graph display area (right side mini screen) -->
+          <rect x="250" y="105" width="200" height="100" rx="12" fill="#0f172a" stroke="#0891b2" stroke-width="2"/>
+          <text x="350" y="120" text-anchor="middle" fill="#0891b2" font-size="8" font-family="Baloo 2" font-weight="800">GRAPH VIEW</text>
+          <!-- Mini axes -->
+          <line x1="300" y1="195" x2="300" y2="115" stroke="#334155" stroke-width="1.5"/>
+          <line x1="260" y1="155" x2="445" y2="155" stroke="#334155" stroke-width="1.5"/>
+          <!-- Function curve - drawn by JS -->
+          <path id="mini-curve" d="" stroke="#22d3ee" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- Vertex dot -->
+          <circle id="vertex-dot" cx="300" cy="155" r="0" fill="#f59e0b"/>
+          <!-- Root dots -->
+          <circle id="root1-dot" cx="300" cy="155" r="0" fill="#4ade80"/>
+          <circle id="root2-dot" cx="300" cy="155" r="0" fill="#4ade80"/>
+
+          <!-- Trees (scale with metrics) -->
+          <g id="tree1">
+            <rect x="380" y="170" width="10" height="32" rx="2" fill="#92400e"/>
+            <circle cx="385" cy="165" r="18" fill="#16a34a"/>
+          </g>
+          <g id="tree2">
+            <rect x="420" y="178" width="8" height="24" rx="2" fill="#92400e"/>
+            <circle cx="424" cy="173" r="14" fill="#22c55e"/>
+          </g>
+          <g id="tree3">
+            <rect x="455" y="182" width="7" height="20" rx="2" fill="#78350f"/>
+            <circle cx="458" cy="178" r="11" fill="#15803d"/>
+          </g>
+
+          <!-- Water/river -->
+          <ellipse id="water" cx="120" cy="215" rx="70" ry="12" fill="#60a5fa" opacity="0.7"/>
+
+          <!-- Character face -->
+          <g id="char-face" transform="translate(0,0)">
+            <circle cx="340" cy="220" r="18" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+            <circle cx="334" cy="216" r="2.5" fill="#1e1b4b"/>
+            <circle cx="346" cy="216" r="2.5" fill="#1e1b4b"/>
+            <!-- Smile path - changes via JS -->
+            <path id="char-mouth" d="M334,224 Q340,229 346,224" stroke="#1e1b4b" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- Discriminant label -->
+          <text id="disc-label" x="350" y="100" text-anchor="middle" fill="#fde68a" font-size="8" font-family="Nunito" font-weight="700" opacity="0"></text>
+
+          <!-- Round change flash -->
+          <rect id="round-flash" width="500" height="260" fill="#7c3aed" opacity="0"><animate id="flash-anim" attributeName="opacity" values="0" dur="0.01s"/></rect>
+        </svg>
+      </div>
+
+      <!-- Real canvas graph -->
+      <div class="card" style="padding:12px;">
+        <div class="card-title">📊 Live Graph</div>
+        <canvas id="graph-canvas" width="400" height="220"></canvas>
+      </div>
+    </div>
+
+    <!-- RIGHT: Metrics + Chart -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card">
+        <div class="card-title">📈 Metrics</div>
+        <div class="metric-bar-group" id="metrics-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📉 Progress Chart</div>
+        <canvas id="chart-canvas" width="300" height="160"></canvas>
+        <div class="round-label" id="chart-label">Rounds 1–5 tracking</div>
+      </div>
+
+      <!-- Real-world context -->
+      <div class="card" id="rw-context-card">
+        <div class="card-title">🌍 Real-World Context</div>
+        <div id="rw-context-body" style="font-size:0.82rem;line-height:1.5;color:var(--c-text);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reflection Panel -->
+  <div id="reflection-panel">
+    <div class="reflection-card">
+      <div class="reflection-title">🎓 IB Reflection — What did you learn?</div>
+      <div id="final-score-display"></div>
+      <div class="reflection-grid" id="reflection-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<!-- EVENT OVERLAY -->
+<div id="event-overlay">
+  <div class="event-modal" id="event-content"></div>
+</div>
+
+<script>
+// ===================== STATE =====================
+const ROUNDS = 5;
+let state = {
+  round: 0, // 0-indexed
+  phase: 'setup', // setup | tot | result | done
+  sliders: { m: 2, a: 0, c: 2, d: 2 },
+  prediction: null,
+  totRanking: null,
+  totJustification: '',
+  metrics: { eq: 60, roots: 50, vertex: 55, match: 65, graph: 60 },
+  history: [],
+  eventFired: {},
+  totalScore: 0,
+};
+
+const METRIC_NAMES = ['eq','roots','vertex','match','graph'];
+const METRIC_LABELS = {eq:'Equation Accuracy',roots:'Roots Calculated',vertex:'Vertex Identified',match:'Real-World Match',graph:'Graph Accuracy'};
+const METRIC_COLORS = {eq:'#7c3aed',roots:'#0891b2',vertex:'#16a34a',match:'#d97706',graph:'#ec4899'};
+
+// Slider value mappings
+function sliderToM(v) { return [-3,-1.5,0,1.5,3][v]; }
+function sliderToA(v) { return [0,0.5,1,2,3][v]; }
+function sliderToC(v) { return [-5,-2,0,2,5][v]; }
+function sliderToDisc(v) { return ['Negative (no real roots)','Zero (one root)','Positive','Large positive','Very large (two distinct roots)'][v]; }
+function sliderToDiscVal(v) { return [-4,-1,0,9,25][v]; } // discriminant value
+
+const GUIDING_QS = [
+  "💡 <strong>Round 1 — Linear:</strong> If gradient m = 0, what does the graph look like? What real-world situation has a zero gradient?",
+  "💡 <strong>Round 2 — Quadratic:</strong> What happens to the parabola as 'a' increases? How does this connect to the width of a satellite dish?",
+  "💡 <strong>Round 3 — Intercepts:</strong> How does changing c (y-intercept) shift the graph? Does it change the shape or just the position?",
+  "💡 <strong>Round 4 — Discriminant:</strong> A negative discriminant means no real roots — what does this look like on the graph? Give a real-world example.",
+  "💡 <strong>Round 5 — Synthesis:</strong> Which combination of sliders gives the best 'equation accuracy'? Can you explain WHY to a classmate?",
+];
+
+const ROUND_RW_CONTEXTS = [
+  { icon:"📱", title:"Phone Bill (Linear)", body:"A phone company charges a fixed monthly fee plus a rate per minute. The equation <em>Cost = m × minutes + c</em> is a perfect linear model. Gradient m = cost per minute; c = monthly base charge." },
+  { icon:"🌉", title:"Suspension Bridge Cables (Quadratic)", body:"The shape of a suspension bridge cable is closely approximated by a parabola. Engineers use <em>y = ax² + c</em> to model cable sag. A larger 'a' value means a narrower, steeper curve — used in short, high bridges." },
+  { icon:"🏀", title:"Basketball Shot (Quadratic)", body:"A basketball thrown with an initial height (c) and velocity follows a quadratic path. The vertex of the parabola is the highest point — the peak of the shot. Roots show where the ball starts and lands." },
+  { icon:"📡", title:"Satellite Dish (Parabolic Reflector)", body:"A parabolic dish has the equation <em>y = ax²</em>. All signals parallel to the axis reflect to the focal point. A smaller 'a' gives a wider, shallower dish; larger 'a' = narrow dish focusing on a precise point." },
+  { icon:"💰", title:"Profit Maximisation (Quadratic Model)", body:"Profit = Revenue − Cost. If revenue is linear and costs are quadratic, profit is a downward parabola. The vertex gives maximum profit. Roots show break-even points (where profit = 0)." },
+];
+
+const FUTURES = [
+  { // Round 1
+    A: { label:"Future A: Optimistic 🌟", text:"Your linear model perfectly matches the real-world scenario. The gradient and intercept are spot-on, giving maximum equation accuracy and a clear, correct graph. Students understand the relationship immediately." },
+    B: { label:"Future B: Realistic 📊", text:"Your model is mostly accurate but the intercept is slightly off, causing a small mismatch with real data. Equation accuracy is good but graph accuracy needs fine-tuning. A solid foundation for improvement." },
+    C: { label:"Future C: Pessimistic ⚠️", text:"The gradient is set to zero, making the graph a flat horizontal line. This fails to model any real change over time. Metrics drop sharply and students are confused about the relationship between variables." },
+  },
+  { // Round 2
+    A: { label:"Future A: Optimistic 🌟", text:"Adding the quadratic term creates a perfect parabola. The vertex and axis of symmetry are correctly identified. Students make strong connections to suspension bridges and projectile motion — real-world match soars." },
+    B: { label:"Future B: Realistic 📊", text:"The parabola appears correctly but the vertex identification is approximate. Graph accuracy improves significantly. Some students struggle to connect the algebraic form to the visual shape." },
+    C: { label:"Future C: Pessimistic ⚠️", text:"Setting 'a' too high creates an extremely narrow parabola that's hard to analyse. Roots are too far apart, vertex is difficult to read, and real-world connections become unclear. Metrics decline." },
+  },
+  { // Round 3
+    A: { label:"Future A: Optimistic 🌟", text:"Perfect y-intercept placement anchors the graph precisely. Students see exactly how shifting c moves the graph vertically without changing shape. Equation accuracy peaks as all parameters balance." },
+    B: { label:"Future B: Realistic 📊", text:"The y-intercept shifts the graph as expected, but combining it with other parameters creates slight inaccuracies. Metrics remain stable with modest improvements across equation and graph accuracy." },
+    C: { label:"Future C: Pessimistic ⚠️", text:"A large negative c pushes the graph far below the x-axis, making roots invisible on standard viewing windows. Context match drops as students lose visual connection to the real-world scenario." },
+  },
+  { // Round 4
+    A: { label:"Future A: Optimistic 🌟", text:"A positive discriminant reveals two clear real roots. Students find them graphically AND algebraically, connecting the discriminant formula to the graph. Roots metric jumps to maximum — a major breakthrough!" },
+    B: { label:"Future B: Realistic 📊", text:"The discriminant reveals roots but they fall in unexpected positions. Vertex identification improves but roots calculation remains partial. Students understand the concept but need more practice with calculation." },
+    C: { label:"Future C: Pessimistic ⚠️", text:"A negative discriminant produces no real roots — the parabola floats above (or below) the x-axis entirely. Without visible roots, students struggle to connect the equation to real intercepts, causing a crisis in understanding." },
+  },
+  { // Round 5
+    A: { label:"Future A: Optimistic 🌟", text:"All variables are perfectly balanced. The quadratic is fully characterised: roots, vertex, axis of symmetry — all labelled and correct. Real-world connections are crystal clear. Maximum score — 🏆 Simulation Mastery!" },
+    B: { label:"Future B: Realistic 📊", text:"Strong performance across most metrics, with one area needing polish. Overall equation understanding is solid. A good result that demonstrates real growth from Round 1 to Round 5." },
+    C: { label:"Future C: Pessimistic ⚠️", text:"Over-adjusting in the final round undoes earlier progress. Metrics drop as conflicting variable settings produce an uninterpretable graph. A reminder that balance matters more than extreme values." },
+  },
+];
+
+const RANDOM_EVENTS = [
+  { round: 2, id:'evt1', icon:'⚡', title:'Tech Glitch!', body:'Your graphing calculator crashed mid-calculation! If your "Roots Calculated" metric was above 60, you lose 15 points there. But if you built resilient accuracy early, you only lose 5.', effect: (m) => { m.roots = Math.max(10, m.roots - (m.roots > 60 ? 15 : 5)); } },
+  { round: 3, id:'evt2', icon:'🎯', title:'Bonus Challenge!', body:'A real-world client asks you to model projectile motion! If your "Real-World Match" > 55, you gain a +12 bonus to ALL metrics! Focus pays off.', effect: (m) => { if(m.match>55){Object.keys(m).forEach(k=>m[k]=Math.min(100,m[k]+12));} } },
+  { round: 4, id:'evt3', icon:'🌪️', title:'Variable Storm!', body:'Unexpected data! The discriminant value shifts unexpectedly. If "Equation Accuracy" < 50, it drops another 10. If > 70, you handle it and gain +8 to Vertex Identified.', effect: (m) => { if(m.eq<50){m.eq=Math.max(5,m.eq-10);}else if(m.eq>70){m.vertex=Math.min(100,m.vertex+8);} } },
+];
+
+const IB_PROMPTS = [
+  "🤔 <strong>Think like an IB Mathematician:</strong> How does the equation y = mx + c represent a <em>relationship</em> between two quantities? What does m tell us about how they relate?",
+  "🔍 <strong>Pattern Recognition:</strong> Compare the linear graph from Round 1 to your new parabola. What stays the same? What has changed? Can you <em>generalise</em> a rule?",
+  "🌐 <strong>Global Context:</strong> Engineers in different countries design bridges differently based on local conditions. How might the 'a' value in a parabola change for a bridge in an earthquake zone vs. a calm region?",
+  "⚖️ <strong>Ethical Dimension:</strong> If you were modelling profit for a company, would you choose a quadratic that shows higher short-term or long-term gains? What are the ethical implications?",
+  "🔗 <strong>Synthesis:</strong> You've now built a complete quadratic. Which IB Learner Profile attribute helped you most — Thinker, Inquirer, or Communicator? How would a different attribute change your approach?",
+];
+
+const CAUSE_CHAINS = [
+  ["High gradient (m)", "→", "Steep line on graph", "→", "Better equation accuracy", "→", "Real-world match improves"],
+  ["Added 'a' term", "→", "Linear becomes quadratic", "→", "Parabola appears", "→", "Vertex & roots now identifiable"],
+  ["Adjusted intercept c", "→", "Graph shifts vertically", "→", "Roots recalculated", "→", "Context match updated"],
+  ["Positive discriminant", "→", "Two real roots exist", "→", "Roots metric peaks", "→", "Full quadratic characterised"],
+  ["All variables balanced", "→", "Accurate equation built", "→", "All metrics improve", "→", "Maximum simulation score"],
+];
+
+// ===================== INIT =====================
+function startSim() {
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  buildAdvisors();
+  buildMetricBars();
+  buildReflection();
+  updateAll();
+  showToast("🚀 Simulation started! Set your sliders and make a prediction!");
+}
+
+function buildAdvisors() {
+  const advisors = [
+    { emoji:'🧮', name:'Prof. Graph', tip:'Hint: The gradient m controls how steeply the line rises or falls. Positive m = upward slope. Negative m = downward. Zero m = horizontal line!' },
+    { emoji:'📐', name:'Dr. Vertex', tip:'IB Tip: The vertex of a parabola is at x = −b/2a. It is always on the axis of symmetry. For y=ax²+c, the vertex is simply (0, c).' },
+    { emoji:'🌍', name:'Real-World Ray', tip:'Connection: Parabolas appear everywhere — thrown balls, bridge cables, satellite dishes! The coefficient a controls how "wide" or "narrow" the curve is.' },
+    { emoji:'🔍', name:'Inquirer Iris', tip:'ATL Thinking: Before revealing results, ask yourself: What do I expect? Why? This is the core of mathematical inquiry — prediction and testing!' },
+    { emoji:'💬', name:'Communicator Cam', tip:'IB Learner Profile: Can you explain your equation in words? "y increases by m for every 1 unit increase in x, starting at c" — that is mathematical communication!' },
+  ];
+  const row = document.getElementById('advisor-row');
+  row.innerHTML = advisors.map(a => `
+    <div class="advisor-chip">
+      <div class="advisor-avatar">${a.emoji}</div>
+      <div class="advisor-tooltip"><div class="advisor-name">${a.name}</div>${a.tip}</div>
+    </div>
+  `).join('');
+}
+
+function buildMetricBars() {
+  const g = document.getElementById('metrics-bars');
+  g.innerHTML = METRIC_NAMES.map(k => `
+    <div class="metric-row">
+      <div class="metric-label">
+        <span>${METRIC_LABELS[k]}</span>
+        <span id="mval-${k}" style="font-weight:800;">-</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="mbar-${k}" style="width:0%;background:var(--c-green)"></div></div>
+    </div>
+  `).join('');
+}
+
+function buildReflection() {
+  const qs = [
+    "What does \"relationships\" mean in this simulation? Give a real-world example.",
+    "Which single decision had the most unexpected consequence — and why were you surprised?",
+    "How would someone from a different cultural/economic background approach these decisions differently?",
+    "What would you change if you ran the simulation again? Use specific evidence from your results.",
+    "How does this simulation connect to a current global issue you know about outside school?",
+    "Which LP attribute best reflects your decision-making: Thinker, Inquirer, or Communicator? Justify.",
+  ];
+  const g = document.getElementById('reflection-grid');
+  g.innerHTML = qs.map((q,i) => `
+    <div class="refl-q">
+      <div class="refl-q-num">Question ${i+1} of 6</div>
+      <div class="refl-q-text">${q}</div>
+      <textarea class="refl-textarea" placeholder="Write your reflection here..."></textarea>
+    </div>
+  `).join('');
+}
+
+// ===================== SLIDER LOGIC =====================
+function onSlider() {
+  state.sliders.m = parseInt(document.getElementById('sl-m').value);
+  state.sliders.a = parseInt(document.getElementById('sl-a').value);
+  state.sliders.c = parseInt(document.getElementById('sl-c').value);
+  state.sliders.d = parseInt(document.getElementById('sl-d').value);
+  updateAll();
+}
+
+function updateAll() {
+  updateSliderLabels();
+  updateEquationDisplay();
+  updateSVGScene();
+  updateGraphCanvas();
+  updateMetricBars();
+  updateChartCanvas();
+  updateRWContext();
+}
+
+function updateSliderLabels() {
+  const m = sliderToM(state.sliders.m);
+  const a = sliderToA(state.sliders.a);
+  const c = sliderToC(state.sliders.c);
+  document.getElementById('val-m').textContent = `m = ${m > 0 ? '+'+m : m}`;
+  document.getElementById('val-a').textContent = `a = ${a}`;
+  document.getElementById('val-c').textContent = `c = ${c > 0 ? '+'+c : c}`;
+  document.getElementById('val-d').textContent = `Δ: ${state.sliders.d < 2 ? 'Neg' : state.sliders.d == 2 ? '≈0' : 'Pos'}`;
+}
+
+function getEq() {
+  const m = sliderToM(state.sliders.m);
+  const a = sliderToA(state.sliders.a);
+  const c = sliderToC(state.sliders.c);
+  let eq = 'y = ';
+  if (a !== 0) eq += `${a}x² `;
+  if (m !== 0) eq += `${m > 0 && a !== 0 ? '+ ' : ''}${m < 0 ? '− ' : ''}${Math.abs(m)}x `;
+  if (c !== 0) eq += `${c > 0 ? '+ ' : '− '}${Math.abs(c)}`;
+  if (a === 0 && m === 0 && c === 0) eq += '0';
+  if (a === 0 && m === 0 && c !== 0) eq = `y = ${c}`;
+  return eq.trim();
+}
+
+function updateEquationDisplay() {
+  const eq = getEq();
+  document.getElementById('eq-display').textContent = eq;
+  const machineEq = document.getElementById('machine-eq');
+  if (machineEq) machineEq.textContent = eq.length > 18 ? eq.substring(0,16)+'…' : eq;
+}
+
+// ===================== SVG SCENE =====================
+function updateSVGScene() {
+  const a = sliderToA(state.sliders.a);
+  const m = sliderToM(state.sliders.m);
+  const c = sliderToC(state.sliders.c);
+  const d = state.sliders.d;
+  const avgMetric = Object.values(state.metrics).reduce((s,v)=>s+v,0)/5;
+
+  // Sky colour shifts with round
+  const skyColors = [
+    ['#bfdbfe','#dbeafe'],['#c7d2fe','#ddd6fe'],['#a7f3d0','#d1fae5'],
+    ['#fed7aa','#fef3c7'],['#fce7f3','#ffe4e6']
+  ];
+  const [top,bot] = skyColors[state.round] || skyColors[0];
+  document.getElementById('skyTop').setAttribute('stop-color', top);
+  document.getElementById('skyBot').setAttribute('stop-color', bot);
+
+  // Ground colour based on metrics
+  const groundColor = avgMetric > 60 ? '#86efac' : avgMetric > 30 ? '#fde68a' : '#fca5a5';
+  document.querySelector('#groundGrad stop:first-child').setAttribute('stop-color', groundColor);
+
+  // Water colour
+  const waterColor = avgMetric > 60 ? '#60a5fa' : avgMetric > 30 ? '#a78bfa' : '#f87171';
+  document.getElementById('water').setAttribute('fill', waterColor);
+
+  // Trees scale with metric
+  const scale = 0.5 + avgMetric/100;
+  ['tree1','tree2','tree3'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    const cx = [385,424,458][i];
+    el.setAttribute('transform', `translate(${cx},200) scale(${scale}) translate(${-cx},-200)`);
+  });
+
+  // Character face
+  const mouth = document.getElementById('char-mouth');
+  if (avgMetric > 60) {
+    mouth.setAttribute('d', 'M334,224 Q340,230 346,224'); // smile
+    document.getElementById('char-face').style.filter = 'none';
+  } else if (avgMetric > 40) {
+    mouth.setAttribute('d', 'M334,226 Q340,226 346,226'); // neutral
+  } else {
+    mouth.setAttribute('d', 'M334,228 Q340,223 346,228'); // frown
+    document.getElementById('char-face').style.filter = 'hue-rotate(200deg)';
+  }
+
+  // Sun size based on 'a'
+  document.getElementById('sun').setAttribute('r', 24 + a*2);
+  document.getElementById('sun').setAttribute('fill', a > 1 ? '#fb923c' : '#fde68a');
+
+  // Mini curve in SVG
+  drawMiniCurve(a, m, c, d);
+}
+
+function drawMiniCurve(a, m, c, d) {
+  // Mini screen: x range -5 to 5, origin at (300, 155)
+  const ox = 300, oy = 155, scaleX = 18, scaleY = 8;
+  let pts = [];
+  for (let x = -5; x <= 5; x += 0.3) {
+    const y = a*x*x + m*x + c;
+    const px = ox + x*scaleX;
+    const py = oy - y*scaleY;
+    if (py > 110 && py < 200) pts.push(`${px},${py}`);
+  }
+  if (pts.length < 2) { document.getElementById('mini-curve').setAttribute('d',''); return; }
+  const d_attr = 'M' + pts.join(' L');
+  document.getElementById('mini-curve').setAttribute('d', d_attr);
+
+  // Vertex
+  let vx_val = 0, vy_val = 0;
+  if (Math.abs(a) > 0.01) {
+    vx_val = -m/(2*a);
+    vy_val = a*vx_val*vx_val + m*vx_val + c;
+  } else {
+    vx_val = 0;
+    vy_val = c;
+  }
+  const vpx = ox + vx_val*scaleX, vpy = oy - vy_val*scaleY;
+  const vDot = document.getElementById('vertex-dot');
+  if (vpy > 110 && vpy < 200) {
+    vDot.setAttribute('cx', vpx); vDot.setAttribute('cy', vpy); vDot.setAttribute('r', 3.5);
+  } else {
+    vDot.setAttribute('r', 0);
+  }
+
+  // Roots (based on discriminant slider)
+  const disc = sliderToDiscVal(state.sliders.d);
+  const r1 = document.getElementById('root1-dot'), r2 = document.getElementById('root2-dot');
+  if (disc > 0 && Math.abs(a) > 0.01) {
+    const sqrtDisc = Math.sqrt(disc);
+    const r1x = (-m + sqrtDisc)/(2*a), r2x = (-m - sqrtDisc)/(2*a);
+    const r1px = ox + r1x*scaleX, r2px = ox + r2x*scaleX;
+    r1.setAttribute('cx', r1px); r1.setAttribute('cy', oy); r1.setAttribute('r', 3.5);
+    r2.setAttribute('cx', r2px); r2.setAttribute('cy', oy); r2.setAttribute('r', 3.5);
+    document.getElementById('disc-label').textContent = `Δ = ${disc} > 0: 2 roots`;
+    document.getElementById('disc-label').setAttribute('opacity', '1');
+  } else if (disc === 0) {
+    r1.setAttribute('r', 3.5); r1.setAttribute('cx', vpx); r1.setAttribute('cy', oy);
+    r2.setAttribute('r', 0);
+    document.getElementById('disc-label').textContent = 'Δ = 0: 1 root';
+    document.getElementById('disc-label').setAttribute('opacity', '1');
+  } else {
+    r1.setAttribute('r', 0); r2.setAttribute('r', 0);
+    document.getElementById('disc-label').textContent = 'Δ < 0: no real roots';
+    document.getElementById('disc-label').setAttribute('opacity', '0.7');
+  }
+
+  // Discriminant label colour
+  const dlabel = document.getElementById('disc-label');
+  dlabel.setAttribute('fill', disc > 0 ? '#4ade80' : disc === 0 ? '#f59e0b' : '#f87171');
+}
+
+// ===================== GRAPH CANVAS =====================
+function updateGraphCanvas() {
+  const canvas = document.getElementById('graph-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const a = sliderToA(state.sliders.a), m = sliderToM(state.sliders.m), c = sliderToC(state.sliders.c);
+  const ox = W/2, oy = H/2, scaleX = W/12, scaleY = H/12;
+
+  // Grid
+  ctx.strokeStyle = '#e0e7ff';
+  ctx.lineWidth = 1;
+  for (let x = -6; x <= 6; x++) {
+    ctx.beginPath(); ctx.moveTo(ox+x*scaleX, 0); ctx.lineTo(ox+x*scaleX, H); ctx.stroke();
+  }
+  for (let y = -6; y <= 6; y++) {
+    ctx.beginPath(); ctx.moveTo(0, oy+y*scaleY); ctx.lineTo(W, oy+y*scaleY); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#6b7280'; ctx.font = '11px Nunito'; ctx.textAlign = 'center';
+  for (let x = -5; x <= 5; x += 2) {
+    if (x !== 0) ctx.fillText(x, ox+x*scaleX, oy+14);
+  }
+  ctx.textAlign = 'right';
+  for (let y = -5; y <= 5; y += 2) {
+    if (y !== 0) ctx.fillText(-y, ox-6, oy+y*scaleY+4);
+  }
+  ctx.fillText('x', W-10, oy-8); ctx.fillText('y', ox+12, 14);
+
+  // Function curve
+  ctx.strokeStyle = a > 0 ? '#7c3aed' : '#0891b2';
+  ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  let started = false;
+  for (let px = 0; px <= W; px += 2) {
+    const xv = (px - ox)/scaleX;
+    const yv = a*xv*xv + m*xv + c;
+    const py = oy - yv*scaleY;
+    if (py >= -10 && py <= H+10) {
+      if (!started) { ctx.moveTo(px, py); started = true; }
+      else ctx.lineTo(px, py);
+    } else { started = false; }
+  }
+  ctx.stroke();
+
+  // Vertex
+  if (Math.abs(a) > 0.01) {
+    const vx = -m/(2*a), vy = a*vx*vx + m*vx + c;
+    const vpx = ox+vx*scaleX, vpy = oy-vy*scaleY;
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.arc(vpx, vpy, 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px Nunito'; ctx.textAlign = 'center';
+    ctx.fillText(`V(${vx.toFixed(1)},${vy.toFixed(1)})`, vpx, vpy-10);
+    // Axis of symmetry
+    ctx.setLineDash([4,3]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(vpx, 0); ctx.lineTo(vpx, H); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Roots
+  const disc = sliderToDiscVal(state.sliders.d);
+  if (disc > 0 && Math.abs(a) > 0.01) {
+    const sqrtD = Math.sqrt(disc);
+    const r1x = (-m+sqrtD)/(2*a), r2x = (-m-sqrtD)/(2*a);
+    [r1x, r2x].forEach(rx => {
+      const rpx = ox+rx*scaleX;
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath(); ctx.arc(rpx, oy, 6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#14532d'; ctx.font = 'bold 10px Nunito'; ctx.textAlign = 'center';
+      ctx.fillText(`(${rx.toFixed(1)},0)`, rpx, oy-10);
+    });
+  }
+
+  // Equation label
+  ctx.fillStyle = '#1e1b4b'; ctx.font = 'bold 12px Baloo 2'; ctx.textAlign = 'left';
+  ctx.fillText(getEq(), 8, 18);
+}
+
+// ===================== METRICS =====================
+function computeMetrics() {
+  const m = sliderToM(state.sliders.m);
+  const a = sliderToA(state.sliders.a);
+  const c = sliderToC(state.sliders.c);
+  const d = state.sliders.d;
+
+  // Base calculation
+  let eq = 50 + Math.abs(m)*5 + (a > 0 ? 15 : 0) + (d > 2 ? 10 : 0);
+  let roots = d > 2 ? 70 + (d-2)*15 : d === 2 ? 40 : 10;
+  let vertex = a > 0 ? 60 + a*8 : 20;
+  let match = 50 + (a > 0 ? 15 : 0) + (Math.abs(m) > 1 ? 10 : 0) + (Math.abs(c) > 2 ? 5 : 0);
+  let graph = 50 + (a > 0 ? 10 : 0) + Math.min(30, Math.abs(m)*8) + (d > 2 ? 10 : 0);
+
+  // Round bonus
+  const roundBonus = state.round * 3;
+  eq = Math.min(100, eq + roundBonus);
+  roots = Math.min(100, roots + roundBonus/2);
+  vertex = Math.min(100, vertex + roundBonus/2);
+  match = Math.min(100, match + roundBonus);
+  graph = Math.min(100, graph + roundBonus);
+
+  return { eq: Math.round(eq), roots: Math.round(roots), vertex: Math.round(vertex), match: Math.round(match), graph: Math.round(graph) };
+}
+
+function updateMetricBars() {
+  const newM = computeMetrics();
+  METRIC_NAMES.forEach(k => {
+    const val = newM[k];
+    const bar = document.getElementById(`mbar-${k}`);
+    const valEl = document.getElementById(`mval-${k}`);
+    if (bar) {
+      bar.style.width = val+'%';
+      bar.style.background = val > 60 ? '#16a34a' : val > 30 ? '#d97706' : '#dc2626';
+    }
+    if (valEl) {
+      let warn = val < 20 ? ' <span class="warn">⚠️</span>' : '';
+      valEl.innerHTML = val + warn;
+    }
+  });
+}
+
+// ===================== CHART =====================
+function updateChartCanvas() {
+  const canvas = document.getElementById('chart-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0,0,W,H);
+
+  const hist = state.history;
+  if (hist.length < 1) {
+    ctx.fillStyle = '#475569'; ctx.font = '11px Nunito'; ctx.textAlign = 'center';
+    ctx.fillText('Chart builds as you advance rounds', W/2, H/2);
+    return;
+  }
+
+  const pad = { t:20, b:25, l:30, r:10 };
+  const cW = W-pad.l-pad.r, cH = H-pad.t-pad.b;
+
+  // Grid
+  ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + cH - (i/4)*cH;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W-pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#475569'; ctx.font = '9px Nunito'; ctx.textAlign = 'right';
+    ctx.fillText(i*25, pad.l-3, y+3);
+  }
+
+  const colors = Object.values(METRIC_COLORS);
+  METRIC_NAMES.forEach((key, ki) => {
+    ctx.strokeStyle = colors[ki]; ctx.lineWidth = 2;
+    ctx.beginPath();
+    hist.forEach((h, i) => {
+      const x = pad.l + (i/(ROUNDS-1||1))*cW;
+      const y = pad.t + cH - (h[key]/100)*cH;
+      if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    // Dots
+    hist.forEach((h,i) => {
+      const x = pad.l + (i/(ROUNDS-1||1))*cW;
+      const y = pad.t + cH - (h[key]/100)*cH;
+      ctx.fillStyle = colors[ki]; ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
+    });
+  });
+
+  // Round labels
+  ctx.fillStyle = '#94a3b8'; ctx.font = '9px Nunito'; ctx.textAlign = 'center';
+  for (let i = 0; i < hist.length; i++) {
+    const x = pad.l + (i/(ROUNDS-1||1))*cW;
+    ctx.fillText('R'+(i+1), x, H-5);
+  }
+
+  // Legend
+  const legendY = pad.t - 6;
+  METRIC_NAMES.forEach((key,ki) => {
+    ctx.fillStyle = colors[ki];
+    ctx.fillRect(pad.l + ki*48, legendY - 7, 10, 6);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '8px Nunito'; ctx.textAlign = 'left';
+    ctx.fillText(key.charAt(0).toUpperCase()+key.slice(1), pad.l+ki*48+12, legendY);
+  });
+}
+
+// ===================== RW CONTEXT =====================
+function updateRWContext() {
+  const ctx = ROUND_RW_CONTEXTS[state.round] || ROUND_RW_CONTEXTS[0];
+  document.getElementById('rw-context-body').innerHTML = `<div style="font-size:2rem;text-align:center;margin-bottom:6px;">${ctx.icon}</div><strong>${ctx.title}</strong><br><br>${ctx.body}`;
+}
+
+// ===================== PREDICTION =====================
+function setPrediction(p) {
+  state.prediction = p;
+  document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`[data-pred="${p}"]`).classList.add('selected');
+  document.getElementById('btn-advance').disabled = false;
+  document.getElementById('advance-hint').textContent = `✅ Prediction locked: ${p}`;
+  showToast(`🔮 Prediction set: ${p.charAt(0).toUpperCase()+p.slice(1)}`);
+}
+
+// ===================== ADVANCE ROUND =====================
+function advanceRound() {
+  if (!state.prediction) return;
+
+  // Check for random event BEFORE showing ToT
+  const evt = RANDOM_EVENTS.find(e => e.round === state.round + 1 && !state.eventFired[e.id]);
+  if (evt) {
+    state.eventFired[evt.id] = true;
+    showEvent(evt, () => showToT());
+    return;
+  }
+  showToT();
+}
+
+function showEvent(evt, callback) {
+  const overlay = document.getElementById('event-overlay');
+  const content = document.getElementById('event-content');
+  content.innerHTML = `
+    <div style="font-size:3rem;margin-bottom:12px;">${evt.icon}</div>
+    <div style="font-family:'Baloo 2',cursive;font-size:1.4rem;font-weight:800;color:#9a3412;margin-bottom:12px;">${evt.title}</div>
+    <div style="font-size:0.9rem;color:#7c2d12;line-height:1.5;margin-bottom:16px;">${evt.body}</div>
+    <button class="btn btn-primary" onclick="closeEvent()">Got it! ⚡</button>
+  `;
+  overlay.classList.add('open');
+  window._eventCallback = callback;
+  window._eventEffect = evt.effect;
+  showToast(`⚡ Random Event! ${evt.title}`);
+}
+
+function closeEvent() {
+  if (window._eventEffect) window._eventEffect(state.metrics);
+  document.getElementById('event-overlay').classList.remove('open');
+  if (window._eventCallback) window._eventCallback();
+}
+
+// ===================== TREE OF THOUGHT =====================
+function showToT() {
+  const futures = FUTURES[state.round] || FUTURES[0];
+  const modal = document.getElementById('modal-content');
+  const overlay = document.getElementById('modal-overlay');
+
+  modal.innerHTML = `
+    <h2>🌳 Three Futures — Before You See Results</h2>
+    <p style="font-size:0.82rem;color:var(--c-muted);margin-bottom:12px;">Read all three futures. Rank them by likelihood, then justify your #1 choice. <em>Then</em> results are revealed!</p>
+    
+    <div class="tot-section">
+      <div class="futures-grid">
+        <div class="future-card future-a">
+          <div class="future-label">${futures.A.label}</div>
+          <div class="future-text">${futures.A.text}</div>
+          <div class="future-rank">
+            <input type="radio" name="rank1" value="A" id="rank-a">
+            <label for="rank-a">This is most likely (#1)</label>
+          </div>
+        </div>
+        <div class="future-card future-b">
+          <div class="future-label">${futures.B.label}</div>
+          <div class="future-text">${futures.B.text}</div>
+          <div class="future-rank">
+            <input type="radio" name="rank1" value="B" id="rank-b">
+            <label for="rank-b">This is most likely (#1)</label>
+          </div>
+        </div>
+        <div class="future-card future-c">
+          <div class="future-label">${futures.C.label}</div>
+          <div class="future-text">${futures.C.text}</div>
+          <div class="future-rank">
+            <input type="radio" name="rank1" value="C" id="rank-c">
+            <label for="rank-c">This is most likely (#1)</label>
+          </div>
+        </div>
+      </div>
+      <textarea class="justification-box" id="tot-justify" rows="2" placeholder="In one sentence: WHY is your #1 Future most likely? Consider your slider settings..."></textarea>
+      <button class="btn btn-primary tot-submit" onclick="submitToT()">✅ Lock Ranking & Reveal Results</button>
+    </div>
+  `;
+  overlay.classList.add('open');
+}
+
+function submitToT() {
+  const ranked = document.querySelector('input[name="rank1"]:checked');
+  const justification = document.getElementById('tot-justify').value.trim();
+  if (!ranked) { showToast('⚠️ Please select which future is most likely!'); return; }
+  if (justification.length < 5) { showToast('✍️ Please write at least one sentence of justification!'); return; }
+  state.totRanking = ranked.value;
+  state.totJustification = justification;
+  document.getElementById('modal-overlay').classList.remove('open');
+  showResults();
+}
+
+// ===================== RESULTS =====================
+function showResults() {
+  const newMetrics = computeMetrics();
+  // Apply event effects to newMetrics
+  const prevMetrics = {...state.metrics};
+  state.metrics = newMetrics;
+  state.history.push({...newMetrics});
+
+  // Determine outcome level
+  const avg = Object.values(newMetrics).reduce((s,v)=>s+v,0)/5;
+  let outcomeLabel, outcomeEmoji, outcomeClass;
+  if (avg > 70) { outcomeLabel = 'Thriving'; outcomeEmoji = '🌱'; outcomeClass = 'optimistic'; }
+  else if (avg > 50) { outcomeLabel = 'Stable'; outcomeEmoji = '⚖️'; outcomeClass = 'realistic'; }
+  else if (avg > 35) { outcomeLabel = 'Stressed'; outcomeEmoji = '⚠️'; outcomeClass = 'realistic'; }
+  else { outcomeLabel = 'Crisis'; outcomeEmoji = '🔴'; outcomeClass = 'pessimistic'; }
+
+  const futureLabel = outcomeClass === 'optimistic' ? 'A' : outcomeClass === 'realistic' ? 'B' : 'C';
+  const futureNotLabel = futureLabel === 'A' ? 'C' : 'A';
+  const futureNotReasons = {
+    'C': 'Future C did not happen because your variable settings were balanced — the gradient and intercept produced a meaningful relationship that models the real world accurately.',
+    'A': 'Future A did not happen because some variables were not optimally tuned — a steeper gradient or more balanced quadratic coefficient would have pushed metrics into the thriving zone.',
+  };
+
+  // Outcome grid deltas
+  const deltaHTML = METRIC_NAMES.map(k => {
+    const delta = newMetrics[k] - prevMetrics[k];
+    const cls = delta > 0 ? 'up' : delta < 0 ? 'down' : 'same';
+    const arrow = delta > 0 ? '▲' : delta < 0 ? '▼' : '—';
+    return `<div class="outcome-cell"><div class="metric-name">${METRIC_LABELS[k]}</div><div class="delta ${cls}">${arrow} ${Math.abs(delta)}</div><div style="font-size:0.72rem;color:var(--c-muted);">${newMetrics[k]}/100</div></div>`;
+  }).join('');
+
+  const chain = CAUSE_CHAINS[state.round] || CAUSE_CHAINS[0];
+  const chainHTML = chain.map(s => s === '→' ? `<span class="chain-arrow">→</span>` : `<span class="chain-step">${s}</span>`).join(' ');
+  const rwEcho = ROUND_RW_CONTEXTS[state.round];
+  const ibPrompt = IB_PROMPTS[state.round] || IB_PROMPTS[0];
+
+  const predMatch = state.prediction === outcomeLabel.toLowerCase() || 
+    (state.prediction === 'thriving' && outcomeLabel === 'Thriving') ||
+    (state.prediction === 'stable' && outcomeLabel === 'Stable') ||
+    (state.prediction === 'stressed' && outcomeLabel === 'Stressed') ||
+    (state.prediction === 'crisis' && outcomeLabel === 'Crisis');
+
+  const modal = document.getElementById('modal-content');
+  modal.innerHTML = `
+    <h2>${outcomeEmoji} Round ${state.round+1} Results</h2>
+    
+    <div class="result-match-banner ${outcomeClass}">
+      🎯 Actual outcome: <strong>Future ${futureLabel} — ${outcomeLabel}</strong> 
+      ${predMatch ? ' | ✅ Your prediction was CORRECT!' : ` | Your prediction was "${state.prediction}" — the actual was "${outcomeLabel}"`}
+    </div>
+
+    <div style="background:#f0fdf4;border-radius:8px;padding:10px;margin:8px 0;font-size:0.82rem;">
+      <strong>🌳 ToT Reflection:</strong> You ranked <strong>Future ${state.totRanking}</strong> as most likely. 
+      The actual outcome was <strong>Future ${futureLabel}</strong>. 
+      "${state.totJustification}" — ${futureLabel === state.totRanking ? '✅ Great prediction!' : '🤔 An interesting mismatch to discuss!'}
+    </div>
+
+    <div style="background:#fffbeb;border-radius:8px;padding:10px;margin:8px 0;font-size:0.82rem;border-left:4px solid #f59e0b;">
+      <strong>💡 ${futureNotReasons[futureNotLabel] || ''}</strong>
+    </div>
+    <div style="font-size:0.8rem;color:var(--c-purple);font-weight:700;margin-bottom:8px;">❓ What decision would have made Future A happen instead?</div>
+
+    <div style="font-weight:700;font-size:0.85rem;margin-bottom:6px;color:var(--c-text);">📊 Metric Changes:</div>
+    <div class="outcome-grid">${deltaHTML}</div>
+
+    <div class="cause-chain">
+      <div class="cause-chain-title">⛓️ Cause → Effect Chain</div>
+      <div class="chain-steps">${chainHTML}</div>
+    </div>
+
+    <div class="real-world-echo">
+      <div class="rw-title">🌍 Real-World Echo: ${rwEcho.title}</div>
+      <div class="rw-body">${rwEcho.body}</div>
+    </div>
+
+    <div class="ib-prompt">
+      <div class="ib-prompt-title">🎓 IB Thinking Prompt</div>
+      <div class="ib-prompt-text">${ibPrompt}</div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="closeResults()">
+      ${state.round < ROUNDS-1 ? `➡️ Continue to Round ${state.round+2}` : '🏁 See Final Reflection'}
+    </button>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+
+  // Flash scene
+  flashScene();
+  updateAll();
+  updateChartCanvas();
+  showToast(`Round ${state.round+1} complete! Outcome: ${outcomeEmoji} ${outcomeLabel}`);
+}
+
+function closeResults() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  state.round++;
+  if (state.round >= ROUNDS) {
+    finishSim();
+  } else {
+    state.prediction = null;
+    document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById('btn-advance').disabled = true;
+    document.getElementById('advance-hint').textContent = 'Select a prediction first!';
+    document.getElementById('guiding-q').innerHTML = GUIDING_QS[state.round] || GUIDING_QS[0];
+    document.getElementById('round-indicator').textContent = `Round ${state.round+1} of ${ROUNDS}`;
+    updateTimeline();
+    updateRWContext();
+    updateAll();
+    showToast(`🎯 Round ${state.round+1} — adjust your variables and predict!`);
+  }
+}
+
+function finishSim() {
+  updateTimeline();
+  const avg = Math.round(Object.values(state.metrics).reduce((s,v)=>s+v,0)/5);
+  state.totalScore = avg;
+  const panel = document.getElementById('reflection-panel');
+  panel.classList.add('visible');
+  panel.scrollIntoView({behavior:'smooth'});
+  document.getElementById('final-score-display').innerHTML = `
+    <div class="final-score">
+      <div class="fs-label">🏆 Final Score</div>
+      <div class="fs-value">${avg}/100</div>
+      <div style="opacity:0.8;font-size:0.9rem;">${avg>75?'Outstanding Mathematician! 🌟':avg>55?'Great Work! Keep Inquiring 📐':'Keep Exploring — Maths takes practice! 💪'}</div>
+    </div>`;
+  showToast('🎓 Simulation complete! Reflect on your learning below.');
+}
+
+// ===================== TIMELINE =====================
+function updateTimeline() {
+  for (let i = 0; i < ROUNDS; i++) {
+    const el = document.getElementById(`phase-${i}`);
+    const conn = document.getElementById(`conn-${i}`);
+    el.className = 'phase-dot ' + (i < state.round ? 'complete' : i === state.round ? 'active' : 'upcoming');
+    if (conn && i < state.round) conn.classList.add('complete');
+  }
+}
+
+// ===================== SCENE FLASH =====================
+function flashScene() {
+  const flash = document.getElementById('round-flash');
+  flash.animate([{opacity:0.3},{opacity:0}],{duration:400});
+}
+
+// ===================== TOAST =====================
+function showToast(msg) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ===================== RESET =====================
+function resetSim() {
+  state = {
+    round: 0, phase: 'setup', sliders: {m:2,a:0,c:2,d:2}, prediction: null,
+    totRanking: null, totJustification: '', metrics: {eq:60,roots:50,vertex:55,match:65,graph:60},
+    history: [], eventFired: {}, totalScore: 0,
+  };
+  document.getElementById('sl-m').value = 2;
+  document.getElementById('sl-a').value = 0;
+  document.getElementById('sl-c').value = 2;
+  document.getElementById('sl-d').value = 2;
+  document.querySelectorAll('.pred-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('btn-advance').disabled = true;
+  document.getElementById('advance-hint').textContent = 'Select a prediction first!';
+  document.getElementById('round-indicator').textContent = 'Round 1 of 5';
+  document.getElementById('guiding-q').innerHTML = GUIDING_QS[0];
+  document.getElementById('reflection-panel').classList.remove('visible');
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('event-overlay').classList.remove('open');
+  for (let i = 0; i < ROUNDS; i++) {
+    const el = document.getElementById(`phase-${i}`);
+    const conn = document.getElementById(`conn-${i}`);
+    el.className = 'phase-dot ' + (i === 0 ? 'active' : 'upcoming');
+    if (conn) conn.classList.remove('complete');
+  }
+  updateAll();
+  showToast('🔄 Simulation reset!');
+}
+
+// ===================== SPLASH STARS =====================
+function createStars() {
+  const container = document.getElementById('stars-container');
+  for (let i = 0; i < 60; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random()*3+1;
+    star.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*2}s;animation-duration:${1+Math.random()*2}s;`;
+    container.appendChild(star);
+  }
+}
+createStars();
+
+// Initial guiding question
+document.getElementById('guiding-q').innerHTML = GUIDING_QS[0];
+</script>
+</body>
+</html>
